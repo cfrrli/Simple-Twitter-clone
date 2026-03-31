@@ -7,9 +7,9 @@ import lombok.Data;
 
 @Data
 public class TranslateDto {
-    @NotBlank
+    @NotBlank(message = "text bos ola bilmez")
     private String text;
-    @NotNull
+    @NotNull(message = "source bos ola bilmez")
     private IsoCode639_1 source;
 
 }

@@ -5,9 +5,9 @@ import lombok.Data;
 
 @Data
 public class ChangeUsernameDto {
-    @NotBlank
+    @NotBlank(message = "newUsername bos ola bilmez")
     private String newUsername;
-    @NotBlank
+    @NotBlank(message = "password bos ola bilmez")
     private String password;
 
 

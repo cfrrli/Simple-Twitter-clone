@@ -15,6 +15,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -39,7 +40,7 @@ public class ImageService {
 
     public List<String> addMediaList(List<MultipartFile> imageList, String meadiaDir) {
         List<String> fileNameList = new ArrayList<>();
-        Path filePath = Paths.get(meadiaDir, "temp");
+        Path filePath = Paths.get(meadiaDir);
 
         for (MultipartFile file : imageList) {
             if (file.isEmpty()) throw new NotFoundException("file bos ola bilmez");
@@ -60,21 +61,24 @@ public class ImageService {
     }
 
     public String saveImage(MultipartFile image, Path filePath) {
-        if (image.isEmpty()) throw new NotFoundException("Fayl boş ola bilməz");
+        if (image.isEmpty()) {
+            throw new NotFoundException("file bos olanmaz");
+        }
         String fileName = UUID.randomUUID() + ".jpg";
-        filePath = filePath.resolve(fileName);
+        Path fullPath = filePath.resolve(fileName);
 
         try {
-            Thumbnails.of(image.getInputStream())
-                    .scale(1.0)
-                    .outputFormat("jpg")
-                    .outputQuality(0.85)
-                    .toFile(filePath.toFile());
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-        return fileName;
+            if (Files.notExists(filePath)) {
+                Files.createDirectories(filePath);
+            }
 
+            Files.copy(image.getInputStream(), fullPath, StandardCopyOption.REPLACE_EXISTING);
+
+        } catch (IOException e) {
+            throw new RuntimeException("file error: " + e.getMessage());
+        }
+
+        return fileName;
     }
 
     public String saveVideo(MultipartFile video, Path filePath) {
@@ -108,7 +112,7 @@ public class ImageService {
 
 
     public void moveMediaList(List<String> imageList, String imageDir) {
-        Path usedDir = Paths.get(imageDir, "used");
+        Path usedDir = Paths.get(imageDir);
         try {
             Files.createDirectories(usedDir);
         } catch (IOException e) {

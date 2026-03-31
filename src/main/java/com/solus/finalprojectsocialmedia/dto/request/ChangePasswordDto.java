@@ -5,11 +5,11 @@ import lombok.Data;
 
 @Data
 public class ChangePasswordDto {
-    @NotBlank
+    @NotBlank(message = "password bos ola bilmez")
     private String password;
-    @NotBlank
+    @NotBlank(message = "rePassword bos ola bilmez")
     private String rePassword;
-    @NotBlank
+    @NotBlank(message = "oldPassword bos ola bilmez")
     private String oldPassword;
 
 

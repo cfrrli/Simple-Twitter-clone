@@ -11,8 +11,8 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Builder
 public class TokenPairDto {
-    @NotBlank
+    @NotBlank(message = "jwtToken bos ola bilmez")
     private String jwtToken;
-    @NotBlank
+    @NotBlank(message = "refreshToken bos ola bilmez")
     private String refreshToken;
 }

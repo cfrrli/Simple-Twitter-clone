@@ -5,9 +5,9 @@ import lombok.Data;
 
 @Data
 public class LoginDto {
-    @NotBlank
+    @NotBlank(message = "username bos ola bilmez")
     private String username;
-    @NotBlank
+    @NotBlank(message = "password bos ola bilmez")
     private String password;
 
 }

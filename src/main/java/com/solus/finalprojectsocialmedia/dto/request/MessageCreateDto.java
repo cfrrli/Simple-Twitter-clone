@@ -19,11 +19,11 @@ public class MessageCreateDto {
         this.senderId = senderId;
         this.createAt = createAt;
     }
-    @NotBlank
+    @NotBlank(message = "text bos ola bilmez")
     private String text;
-    @NotNull
+    @NotNull(message = "targetId bos ola bilmez")
     private Long targetId;
-    @NotNull
+    @NotNull(message = "senderId bos ola bilmez")
     private Long senderId;
     private Instant createAt;
 

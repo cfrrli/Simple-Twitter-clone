@@ -5,8 +5,8 @@ import lombok.Data;
 
 @Data
 public class ChangeEmailRequest {
-    @NotBlank
+    @NotBlank(message = "password bos ola bilmez")
     private String password;
-    @NotBlank
+    @NotBlank(message = "email bos ola bilmez")
     private String email;
 }

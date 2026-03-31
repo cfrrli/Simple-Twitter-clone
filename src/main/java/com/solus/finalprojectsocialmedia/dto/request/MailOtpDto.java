@@ -8,12 +8,12 @@ import lombok.Data;
 
 @Data
 public class MailOtpDto {
-    @NotBlank
+    @NotBlank(message = "email bos ola bilmez")
     @Email(message = "email olmalidir")
     private String email;
-    @NotBlank
+    @NotBlank(message = "otpCode bos ola bilmez")
     private String otpCode;
-    @NotNull
+    @NotNull(message = "otpCodeType bos ola bilmez")
     private OtpCodeType otpCodeType;
 
 }

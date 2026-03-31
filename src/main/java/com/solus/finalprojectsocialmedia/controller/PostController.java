@@ -25,7 +25,13 @@ import java.util.List;
 public class PostController {
     private final PostService postService;
 
-
+    @GetMapping("/my-posts")
+    @ResponseStatus(HttpStatus.OK)
+    public Page<PostDto> getMyPosts(@AuthenticationPrincipal MyUserDetails myUserDetails,
+                                    @RequestParam(defaultValue = "0") @PositiveOrZero int page,
+                                    @RequestParam(defaultValue = "10") @Positive int size) {
+       return postService.getMyPosts(myUserDetails.getUserId(), page, size);
+    }
 
     @GetMapping("/{post-id}")
     @ResponseStatus(HttpStatus.OK)
@@ -65,7 +71,7 @@ public class PostController {
     }
 
     @PostMapping( value = "/media", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public MediaPathDto uploadMedia(@RequestPart @Size(max = 4) List<MultipartFile> mediaList) {
+    public MediaPathDto uploadMedia(@RequestPart List<MultipartFile> mediaList) {
         return postService.uploadMedia( mediaList);
 
     }

@@ -208,4 +208,15 @@ public class PostService {
         postRepository.deleteById(postId);
         log.info("Post deleted by admin. adminId: {}, postId: {}", userId, postId);
     }
+
+    public Page<PostDto> getMyPosts(Long userId, int page, int size) {
+        log.debug("getMyPosts started by user id: {}", userId);
+        if (!userRepository.existsById(userId)) throw new NotFoundException("user tapilmadi");
+        Pageable pageable = PageRequest.of(page, size);
+        Page<Post> postPage = postRepository.findAllByUserId(userId, pageable);
+        Page<PostDto> postDtoPage = postPage.map(postMapper::postToPostDto);
+        log.debug("Posts fetched successfully.user id: {}, posts size: {}", userId, postDtoPage.getTotalElements());
+
+        return postDtoPage;
+    }
 }

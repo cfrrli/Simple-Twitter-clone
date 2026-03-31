@@ -1,14 +1,21 @@
 package com.solus.finalprojectsocialmedia.exception;
 
+import com.mongodb.MongoSecurityException;
+import com.mongodb.MongoTimeoutException;
 import com.solus.finalprojectsocialmedia.dto.response.ExceptionDto;
 import io.jsonwebtoken.JwtException;
+import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.access.AccessDeniedException;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import java.util.HashMap;
+import java.util.Map;
 
 @RestControllerAdvice
 @Slf4j
@@ -69,11 +76,26 @@ public class CustomExceptionHandler {
         return new ExceptionDto("Username ve ya password yanlisdir");
     }
 
-    @ExceptionHandler(AccessDeniedException.class)
-    @ResponseStatus(HttpStatus.FORBIDDEN)
-    public ExceptionDto handleAccessDenied(AccessDeniedException ex) {
-        log.error("Access denied: {}", ex.getMessage());
-        return new ExceptionDto("Icazen yoxdur");
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, String> handleValidationException(MethodArgumentNotValidException ex) {
+        Map<String, String> exceptions = new HashMap<>();
+        ex.getBindingResult().getFieldErrors().forEach(error ->
+                exceptions.put(error.getField(), error.getDefaultMessage()));
+        log.warn("validation xetası: {}", exceptions);
+        return exceptions;
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ExceptionDto handleConstraintViolation(ConstraintViolationException ex) {
+        String message = ex.getConstraintViolations()
+                .iterator()
+                .next()
+                .getMessage();
+
+        log.warn("validation xetası: {}", message);
+        return new ExceptionDto(message);
     }
 
     @ExceptionHandler(AlreadyExistsException.class)
@@ -131,5 +153,31 @@ public class CustomExceptionHandler {
         log.warn("Unauthorized request: {}", ex.getMessage());
         return new ExceptionDto(ex.getMessage());
     }
+
+    @ExceptionHandler({MongoSecurityException.class, MongoTimeoutException.class})
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    public ExceptionDto handlerMongo(Exception ex) {
+        String msg;
+
+        if (ex instanceof MongoSecurityException) {
+            log.error("mongo db user ve password sehvdi");
+            msg = "db loginde yanlis username ya da password";
+        } else if (ex instanceof MongoTimeoutException) {
+            log.error("mongodb qosulanda timeout ");
+            msg = "db connection itdi";
+        } else {
+            msg = "Mongoda bilinmeyen bir xeta oldu";
+        }
+        return new ExceptionDto(msg);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ExceptionDto handleInvalidEnum(HttpMessageNotReadableException ex) {
+        log.warn("yanlis format ya da enum adinda sehv: {}", ex.getMessage());
+        return new ExceptionDto("gonderilen meumatda ya da enumda yanlisliq var");
+    }
+
+
 
 }

@@ -5,8 +5,8 @@ import lombok.Data;
 
 @Data
 public class PasswordDto {
-    @NotBlank
+    @NotBlank(message = "password bos ola bilmez")
     private String password;
-    @NotBlank
+    @NotBlank(message = "rePassword bos ola bilmez")
     private String rePassword;
 }

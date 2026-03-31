@@ -6,6 +6,6 @@ import lombok.Data;
 
 @Data
 public class BookmarkDto {
-    @NotBlank
+    @NotBlank(message = "postId bos ola bilmez")
     private String postId;
 }
